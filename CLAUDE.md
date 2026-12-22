@@ -46,7 +46,7 @@ Avanzar una fase por turno y no empezar la siguiente sin que se pida.
 
 - [x] Fase 1: Cimientos, estructura del monorepo y Git
 - [x] Fase 2: Base de datos e ingesta ETL con Polars
-- [ ] Fase 3: API FastAPI
+- [x] Fase 3: API FastAPI
 - [ ] Fase 4: Búsqueda semántica (embeddings + `pgvector`)
 - [ ] Fase 5: Frontend y despliegue (Render + Vercel)
 
@@ -57,3 +57,10 @@ Avanzar una fase por turno y no empezar la siguiente sin que se pida.
 - Local: base `pricepulse` en `pg_aislado`; el compose está en `~/infra/postgres/`, fuera del repositorio.
 - Anomalía: precio inválido o variación >25% frente al último precio aceptado. No actualiza `precio_actual`.
 - `productos.embedding` es `vector(384)` y está vacío hasta la fase de búsqueda semántica.
+
+## Backend: API
+
+- `src/main.py`; desde `backend/`: `uv run uvicorn main:app --app-dir src --reload --reload-dir src`.
+- CORS: localhost siempre; otros dominios en `CORS_ORIGINS` (separados por comas).
+- `POST /api/v1/ingest` no tiene autenticación: resolverlo antes de desplegar.
+- Los tests usan `pg_aislado` con un esquema temporal que se revierte; no tocan los datos reales.

@@ -136,6 +136,7 @@ def cargar(conn, limpio: pl.DataFrame, ejecucion_id: int) -> dict[str, int]:
     )
     previo = pl.DataFrame(cur.fetchall(), schema=ESQUEMA_HISTORIAL, orient="row")
     nuevo = limpio.select(ESQUEMA_HISTORIAL.keys())
+    insertadas = nuevo.join(previo, on=["sku", "fecha"], how="anti").height
     # Se reevalúa toda la serie: así un dato atrasado corrige las marcas posteriores.
     serie = evaluar(pl.concat([previo.join(nuevo, on=["sku", "fecha"], how="anti"), nuevo]))
 
@@ -178,7 +179,11 @@ def cargar(conn, limpio: pl.DataFrame, ejecucion_id: int) -> dict[str, int]:
 
     # Anomalías presentes en las observaciones de este archivo.
     anomalias = serie.join(nuevo, on=["sku", "fecha"], how="semi")["es_anomalia"].sum()
-    return {"anomalias": int(anomalias), "historial_cambiado": cambiadas}
+    return {
+        "anomalias": int(anomalias),
+        "historial_insertado": insertadas,
+        "historial_cambiado": cambiadas,
+    }
 
 
 def ejecutar(ruta: Path) -> dict[str, int]:

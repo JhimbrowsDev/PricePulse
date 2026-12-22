@@ -53,7 +53,7 @@ PricePulse/
 
 - [x] Fase 1: Cimientos, estructura del monorepo y Git
 - [x] Fase 2: Base de datos e ingesta ETL con Polars
-- [ ] Fase 3: API FastAPI
+- [x] Fase 3: API FastAPI
 - [ ] Fase 4: Búsqueda semántica
 - [ ] Fase 5: Frontend y despliegue
 
@@ -70,3 +70,13 @@ uv run python src/etl.py
 ```
 
 El ETL aplica el esquema, limpia el CSV con Polars y registra cada ejecución. Repetirlo con el mismo archivo no duplica datos. Un precio inválido, o que varía más de un 25% respecto al último aceptado, queda marcado como anomalía y no cambia el precio actual.
+
+### API
+
+```bash
+cd backend
+uv run uvicorn main:app --app-dir src --reload --reload-dir src   # http://127.0.0.1:8000/docs
+uv run pytest
+```
+
+Para probarla con Bruno, abre la carpeta `bruno/` como colección.

@@ -1,0 +1,17 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "API y ETL de PricePulse: inteligencia de precios y catálogo con búsqueda semántica"
+readme = "README.md"
+authors = [
+    { name = "JhimbrowsDev", email = "jhimbrows@proton.me" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "polars>=2.2.0",
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
+]
+
+[tool.uv]
+package = false

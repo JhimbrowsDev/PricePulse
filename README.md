@@ -1,0 +1,72 @@
+# PricePulse
+
+Motor de inteligencia de precios y catálogo con búsqueda semántica.
+
+## El problema de negocio
+
+Quien vende online compite en un mercado donde los precios cambian constantemente y cada fuente describe el mismo producto a su manera. Esto provoca:
+
+- **Márgenes perdidos**, por reaccionar tarde a cambios de precio o vender por debajo de lo necesario.
+- **Catálogos inconsistentes**, con duplicados y nombres que no coinciden entre proveedores.
+- **Búsquedas pobres**: la búsqueda por palabras exactas no relaciona "portátil ligero para estudiar" con "ultrabook de 13 pulgadas".
+
+PricePulse busca consolidar catálogos y precios de distintas fuentes, normalizarlos y permitir encontrar y comparar productos por significado, no solo por texto.
+
+## Arquitectura prevista
+
+```mermaid
+flowchart LR
+    CSV[CSV de catálogo y precios] --> ETL[ETL con Polars]
+    ETL --> DB[(PostgreSQL 17 + pgvector)]
+    DB <--> API[API FastAPI]
+    API <--> WEB[Web estática]
+
+    subgraph Render
+        API
+        DB
+    end
+    subgraph Vercel
+        WEB
+    end
+```
+
+| Componente | Tecnología | Despliegue |
+| --- | --- | --- |
+| API y ETL (`backend/`) | Python, `uv`, FastAPI, Polars | Render |
+| Base de datos | PostgreSQL 17 + `pgvector` | Render |
+| Web y portafolio (`frontend/`) | HTML, Tailwind CSS (CDN), Vanilla JS | Vercel |
+
+## Estructura
+
+```
+PricePulse/
+├── backend/
+│   ├── src/        # API y ETL
+│   ├── tests/      # pytest
+│   └── data/       # CSVs de prueba (no versionados)
+├── frontend/       # Web estática
+├── docs/           # Documentación
+└── bruno/          # Pruebas HTTP
+```
+
+## Estado del proyecto
+
+- [x] Fase 1: Cimientos, estructura del monorepo y Git
+- [x] Fase 2: Base de datos e ingesta ETL con Polars
+- [ ] Fase 3: API FastAPI
+- [ ] Fase 4: Búsqueda semántica
+- [ ] Fase 5: Frontend y despliegue
+
+## Puesta en marcha
+
+Requisitos: [uv](https://docs.astral.sh/uv/).
+
+```bash
+cd backend
+uv sync
+cp .env.example .env
+# completa DB_PASSWORD y crea la base indicada en DB_NAME
+uv run python src/etl.py
+```
+
+El ETL aplica el esquema, limpia el CSV con Polars y registra cada ejecución. Repetirlo con el mismo archivo no duplica datos. Un precio inválido, o que varía más de un 25% respecto al último aceptado, queda marcado como anomalía y no cambia el precio actual.

@@ -19,6 +19,7 @@ htmlcov/
 
 # Datos locales
 backend/data/*.csv
+!backend/data/catalogo_sucio.csv
 
 # Editores y sistema
 .vscode/

@@ -1,0 +1,27 @@
+sku,nombre,marca,categoria,descripcion,precio,fecha
+LAP-001,  Portátil Aero 13  ,Nimbus,Portátiles,Ultrabook ligero de 13 pulgadas para estudiar,899.00,2026-12-01
+LAP-001,Portátil Aero 13,Nimbus,portátiles,Ultrabook ligero de 13 pulgadas para estudiar,879.00,2026-12-15
+LAP-002,Portátil Forge 15,Nimbus,Portátiles,<p>Portátil   de 15 pulgadas para programar</p>,1199.00,2026-12-01
+LAP-002,Portátil Forge 15,Nimbus,Portátiles,Portátil de 15 pulgadas para programar,649.00,2026-12-15
+MON-001,Monitor Lumen 27,Vistra,Monitores,Monitor IPS de 27 pulgadas QHD,249.90,2026-12-01
+MON-001,Monitor Lumen 27,Vistra,Monitores,Monitor IPS de 27 pulgadas QHD,359.90,2026-12-15
+MON-002,Monitor Lumen 24,Vistra,Monitores,Monitor Full HD de 24 pulgadas,"139,90",2026-12-15
+TEC-001,Teclado   mecánico Kilo,  Teclea ,Periféricos,Teclado mecánico compacto con interruptores táctiles,59.90,2026-12-15
+TEC-001,Teclado mecánico Kilo,Teclea,Periféricos,Teclado mecánico compacto con interruptores táctiles,59.90,2026-12-15
+RAT-001,Ratón Glide,Teclea,Periféricos,Ratón inalámbrico ergonómico,-19.99,2026-12-15
+RAT-002,Ratón Glide Pro,Teclea,Periféricos,Ratón para juegos con sensor óptico,,2026-12-15
+AUR-001,Auriculares Calma,Sonora,Audio,Auriculares con cancelación de ruido,129.00,2026-12-01
+AUR-001,Auriculares Calma,Sonora,Audio,Auriculares con cancelación de ruido,119.00,2026-12-15
+AUR-002,Auriculares Brisa,Sonora,Audio,Auriculares deportivos resistentes al agua,N/A,2026-12-15
+ALT-001,Altavoz Eco Mini,Sonora,Audio,Altavoz Bluetooth portátil,0,2026-12-15
+SSD-001,SSD Rayo 1TB,Kubo,Almacenamiento,Unidad NVMe de 1 TB,79.90,2026-12-01
+SSD-001,SSD Rayo 1TB,Kubo,Almacenamiento,Unidad NVMe de 1 TB,82.50,2026-12-15
+SSD-002,SSD Rayo 2TB,Kubo,Almacenamiento,Unidad NVMe de 2 TB,149.90,2026-12-15
+ usb-001 ,Memoria USB 128GB,Kubo,Almacenamiento,Memoria USB 3.2,14.90,2026-12-15
+WEB-001,Cámara Web Nítida,Vistra,Periféricos,Cámara web 1080p con micrófono,44.90,2026-12-15
+SIL-001,Silla Postura,Ergon,Mobiliario,Silla ergonómica con apoyo lumbar,189.00,2026-12-15
+MES-001,Mesa Elevable,Ergon,Mobiliario,Escritorio regulable en altura,279.00,2026-12-15
+TAB-001,Tableta Pizarra 11,Nimbus,Tabletas,Tableta de 11 pulgadas con lápiz,329.00,2026-12-15
+CAR-001,Cargador Volt 65W,Kubo,Accesorios,Cargador USB-C de 65 W,34.90,2026-12-15
+,Producto sin código,Genérico,Accesorios,Fila sin SKU,9.99,2026-12-15
+HUB-001,   ,Kubo,Accesorios,Fila sin nombre,24.90,2026-12-15

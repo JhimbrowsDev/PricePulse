@@ -64,7 +64,8 @@ Mejora opcional futura, fuera de las fases: búsqueda semántica (embeddings + `
 
 - `src/main.py`; desde `backend/`: `uv run uvicorn main:app --app-dir src --reload --reload-dir src`.
 - CORS: localhost siempre; otros dominios en `CORS_ORIGINS` (separados por comas).
-- `POST /api/v1/ingest` no tiene autenticación: resolverlo antes de desplegar.
+- `POST /api/v1/ingest` exige la cabecera `X-API-Key` igual a `INGEST_API_KEY`; sin esa variable queda desactivado.
+- En Render la conexión es por `DATABASE_URL`, que tiene prioridad sobre `DB_*`.
 - Los tests usan `pg_aislado` con un esquema temporal que se revierte; no tocan los datos reales.
 
 ## Frontend

@@ -13,6 +13,8 @@ from fastapi.testclient import TestClient
 import etl
 import main
 
+CLAVE = "clave-de-prueba"
+
 CSV = """sku,nombre,marca,categoria,descripcion,precio,fecha
 T-1,Portátil Prueba,Acme,Portátiles,Equipo ligero,100.00,2026-01-01
 T-1,Portátil Prueba,Acme,Portátiles,Equipo ligero,200.00,2026-01-02
@@ -22,6 +24,7 @@ T-2,Monitor 100%,Acme,Monitores,Panel IPS,300.00,2026-01-01
 
 @pytest.fixture
 def client(monkeypatch):
+    monkeypatch.setenv("INGEST_API_KEY", CLAVE)
     with etl.conectar() as conn, conn.transaction(force_rollback=True):
         conn.execute("CREATE SCHEMA pricepulse_test")
         conn.execute("SET LOCAL search_path TO pricepulse_test, public")
@@ -32,8 +35,21 @@ def client(monkeypatch):
         yield TestClient(main.app)
 
 
-def subir(client, contenido=CSV, nombre="prueba.csv"):
-    return client.post("/api/v1/ingest", files={"file": (nombre, contenido, "text/csv")})
+def subir(client, contenido=CSV, nombre="prueba.csv", clave=CLAVE):
+    cabeceras = {"X-API-Key": clave} if clave else {}
+    return client.post(
+        "/api/v1/ingest", files={"file": (nombre, contenido, "text/csv")}, headers=cabeceras
+    )
+
+
+@pytest.mark.parametrize("clave", [None, "otra", CLAVE + "x"])
+def test_ingest_exige_clave(client, clave):
+    assert subir(client, clave=clave).status_code == 401
+
+
+def test_ingest_desactivado_sin_clave_configurada(client, monkeypatch):
+    monkeypatch.delenv("INGEST_API_KEY")
+    assert subir(client).status_code == 503
 
 
 def test_health(client):

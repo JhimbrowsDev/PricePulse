@@ -333,6 +333,7 @@ async function subir(evento) {
     // Sin aviso de reposo: una ingesta lenta no significa que el servidor esté dormido.
     const resumen = await pedir("/api/v1/ingest", {
       method: "POST",
+      headers: { "X-API-Key": $("clave").value },
       body: new FormData(formulario),
       avisarSiTarda: false,
       timeout: 180000,
@@ -347,7 +348,7 @@ async function subir(evento) {
     }));
     $("subida-resumen").hidden = false;
     estado.textContent = `✓ ${resumen.archivo} procesado correctamente.`;
-    formulario.reset();
+    formulario.elements.file.value = ""; // la clave se conserva para la siguiente subida
   } catch (error) {
     estado.textContent = `✕ ${error.message}`;
   } finally {

@@ -1,4 +1,4 @@
-"""Conexión a PostgreSQL a partir de backend/.env."""
+"""Conexión a PostgreSQL: DATABASE_URL (Render) o las variables DB_* (local)."""
 
 import os
 from pathlib import Path
@@ -14,9 +14,12 @@ def conectar() -> psycopg.Connection:
     """Abre una conexión en autocommit; las transacciones se declaran de forma explícita."""
     # Las variables ya definidas en el entorno tienen prioridad sobre el archivo.
     load_dotenv(ENV_PATH)
+    url = os.getenv("DATABASE_URL")
+    if url:
+        return psycopg.connect(url, connect_timeout=5, autocommit=True)
     faltan = [v for v in VARIABLES if not os.getenv(v)]
     if faltan:
-        raise RuntimeError(f"Faltan variables en {ENV_PATH}: {', '.join(faltan)}")
+        raise RuntimeError(f"Define DATABASE_URL o las variables que faltan: {', '.join(faltan)}")
     return psycopg.connect(
         host=os.environ["DB_HOST"],
         port=os.environ["DB_PORT"],

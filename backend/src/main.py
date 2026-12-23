@@ -5,6 +5,7 @@ Arranque (desde backend/): uv run uvicorn main:app --app-dir src --reload --relo
 
 import logging
 import os
+import secrets
 import shutil
 import tempfile
 import time
@@ -14,9 +15,10 @@ from typing import Annotated, Any
 import polars as pl
 import psycopg
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, Request, UploadFile
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.security import APIKeyHeader
 from psycopg.rows import dict_row
 
 from db import ENV_PATH, conectar
@@ -63,7 +65,19 @@ def health() -> JSONResponse:
     )
 
 
-@app.post("/api/v1/ingest")
+cabecera_clave = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def exigir_clave(clave: Annotated[str | None, Depends(cabecera_clave)]) -> None:
+    esperada = os.getenv("INGEST_API_KEY", "")
+    # Sin clave configurada la subida queda cerrada, nunca abierta.
+    if not esperada:
+        raise HTTPException(503, "La subida está desactivada: falta INGEST_API_KEY en el servidor")
+    if not secrets.compare_digest((clave or "").encode(), esperada.encode()):
+        raise HTTPException(401, "Clave de subida incorrecta")
+
+
+@app.post("/api/v1/ingest", dependencies=[Depends(exigir_clave)])
 def ingest(file: UploadFile) -> dict[str, Any]:
     # Solo se conserva el nombre base: el que envía el cliente no es de fiar.
     nombre = Path(file.filename or "").name

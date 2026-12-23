@@ -66,7 +66,7 @@ Requisitos: [uv](https://docs.astral.sh/uv/).
 cd backend
 uv sync
 cp .env.example .env
-# completa DB_PASSWORD y crea la base indicada en DB_NAME
+# completa DB_PASSWORD e INGEST_API_KEY, y crea la base indicada en DB_NAME
 uv run python src/etl.py
 ```
 

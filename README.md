@@ -1,6 +1,6 @@
 # PricePulse
 
-Motor de inteligencia de precios y catálogo con búsqueda semántica.
+Motor de inteligencia de precios y catálogo.
 
 ## El problema de negocio
 
@@ -10,7 +10,7 @@ Quien vende online compite en un mercado donde los precios cambian constantement
 - **Catálogos inconsistentes**, con duplicados y nombres que no coinciden entre proveedores.
 - **Búsquedas pobres**: la búsqueda por palabras exactas no relaciona "portátil ligero para estudiar" con "ultrabook de 13 pulgadas".
 
-PricePulse busca consolidar catálogos y precios de distintas fuentes, normalizarlos y permitir encontrar y comparar productos por significado, no solo por texto.
+PricePulse busca consolidar catálogos y precios de distintas fuentes, normalizarlos y permitir encontrar y comparar productos. La búsqueda por significado queda como mejora futura.
 
 ## Arquitectura prevista
 
@@ -54,8 +54,9 @@ PricePulse/
 - [x] Fase 1: Cimientos, estructura del monorepo y Git
 - [x] Fase 2: Base de datos e ingesta ETL con Polars
 - [x] Fase 3: API FastAPI
-- [ ] Fase 4: Búsqueda semántica
-- [ ] Fase 5: Frontend y despliegue
+- [x] Fase 4: Frontend estático
+- [ ] Fase 5: Despliegue
+- Mejora opcional futura: búsqueda semántica
 
 ## Puesta en marcha
 
@@ -80,3 +81,13 @@ uv run pytest
 ```
 
 Para probarla con Bruno, abre la carpeta `bruno/` como colección.
+
+### Web
+
+Con la API en marcha, desde la raíz del repositorio:
+
+```bash
+python3 -m http.server 3000 -d frontend   # http://localhost:3000
+```
+
+La URL de la API se cambia en `frontend/config.js`.

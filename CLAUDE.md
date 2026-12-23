@@ -1,6 +1,6 @@
 # PricePulse
 
-Proyecto de portafolio: motor de inteligencia de precios y catálogo con búsqueda semántica.
+Proyecto de portafolio: motor de inteligencia de precios y catálogo (búsqueda semántica como mejora futura).
 
 ## Arquitectura (monorepo)
 
@@ -47,8 +47,10 @@ Avanzar una fase por turno y no empezar la siguiente sin que se pida.
 - [x] Fase 1: Cimientos, estructura del monorepo y Git
 - [x] Fase 2: Base de datos e ingesta ETL con Polars
 - [x] Fase 3: API FastAPI
-- [ ] Fase 4: Búsqueda semántica (embeddings + `pgvector`)
-- [ ] Fase 5: Frontend y despliegue (Render + Vercel)
+- [x] Fase 4: Frontend estático
+- [ ] Fase 5: Despliegue (Render + Vercel)
+
+Mejora opcional futura, fuera de las fases: búsqueda semántica (embeddings + `pgvector`).
 
 ## Backend: datos y ETL
 
@@ -56,7 +58,7 @@ Avanzar una fase por turno y no empezar la siguiente sin que se pida.
 - `src/db.py` (conexión desde `.env`), `src/schema.sql` (esquema idempotente), `src/etl.py` (`uv run python src/etl.py [csv]`).
 - Local: base `pricepulse` en `pg_aislado`; el compose está en `~/infra/postgres/`, fuera del repositorio.
 - Anomalía: precio inválido o variación >25% frente al último precio aceptado. No actualiza `precio_actual`.
-- `productos.embedding` es `vector(384)` y está vacío hasta la fase de búsqueda semántica.
+- `productos.embedding` es `vector(384)` y está vacío mientras no se aborde la búsqueda semántica.
 
 ## Backend: API
 
@@ -64,3 +66,8 @@ Avanzar una fase por turno y no empezar la siguiente sin que se pida.
 - CORS: localhost siempre; otros dominios en `CORS_ORIGINS` (separados por comas).
 - `POST /api/v1/ingest` no tiene autenticación: resolverlo antes de desplegar.
 - Los tests usan `pg_aislado` con un esquema temporal que se revierte; no tocan los datos reales.
+
+## Frontend
+
+- `frontend/index.html`, `app.js` y `config.js` (`API_BASE_URL`: cambiarla por la URL de Render al desplegar).
+- En local, desde la raíz: `python3 -m http.server 3000 -d frontend`.

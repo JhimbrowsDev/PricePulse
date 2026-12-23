@@ -1,15 +1,127 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="scheme-dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PricePulse</title>
+  <title>PricePulse · Inteligencia de precios</title>
+  <meta name="description" content="Consolida catálogos, limpia precios y detecta variaciones anómalas.">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
-<body class="min-h-screen grid place-items-center bg-slate-950 text-slate-100">
-  <main class="text-center px-6">
-    <h1 class="text-4xl font-bold">PricePulse</h1>
-    <p class="mt-3 text-slate-400">Inteligencia de precios y catálogo. En construcción.</p>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <header class="border-b border-slate-800">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Price<span class="text-sky-400">Pulse</span></h1>
+        <p class="mt-1 max-w-2xl text-sm text-slate-400">
+          Consolida catálogos desordenados, normaliza precios y avisa de cambios anómalos antes de que cuesten margen.
+        </p>
+      </div>
+      <p role="status" class="flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900 px-3 py-1.5 text-sm">
+        <span id="estado-punto" class="size-2 rounded-full bg-slate-500" aria-hidden="true"></span>
+        <span id="estado-texto">Comprobando API…</span>
+      </p>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl space-y-10 px-4 py-8">
+    <div id="banner-reposo" role="status" hidden
+         class="sticky top-3 z-10 flex items-center gap-3 rounded-xl border border-sky-800 bg-sky-950 px-4 py-3 text-sm text-sky-100 shadow-lg">
+      <span class="size-4 shrink-0 animate-spin rounded-full border-2 border-sky-300 border-t-transparent" aria-hidden="true"></span>
+      Despertando servidor de datos en Render (puede tardar ~30 segundos)...
+    </div>
+
+    <div id="banner-error" role="alert" hidden
+         class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-900 bg-rose-950 px-4 py-3 text-sm text-rose-100">
+      <span id="banner-error-texto"></span>
+      <button id="reintentar" type="button" class="rounded-lg border border-rose-700 px-3 py-1.5 font-medium hover:bg-rose-900">Reintentar</button>
+    </div>
+
+    <section aria-label="Resumen" class="grid gap-4 sm:grid-cols-3">
+      <article class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+        <h2 class="text-sm text-slate-400">Productos en catálogo</h2>
+        <p id="kpi-productos" class="mt-2 text-3xl font-semibold">—</p>
+        <p class="mt-1 text-xs text-slate-500">SKU únicos consolidados</p>
+      </article>
+      <article class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+        <h2 class="text-sm text-slate-400">Anomalías detectadas</h2>
+        <p id="kpi-anomalias" class="mt-2 text-3xl font-semibold">—</p>
+        <p id="kpi-anomalias-detalle" class="mt-1 text-xs text-slate-500">&nbsp;</p>
+      </article>
+      <article class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+        <h2 class="text-sm text-slate-400">Última ejecución ETL</h2>
+        <p id="kpi-etl" class="mt-2 text-xl font-semibold leading-9">—</p>
+        <p id="kpi-etl-detalle" class="mt-1 break-words text-xs text-slate-500">&nbsp;</p>
+      </article>
+    </section>
+
+    <section aria-labelledby="titulo-catalogo">
+      <h2 id="titulo-catalogo" class="text-lg font-semibold">Buscador de catálogo</h2>
+      <form id="form-buscar" novalidate class="mt-4 grid gap-3 sm:grid-cols-[1fr_9rem_9rem_auto]">
+        <input name="q" type="search" maxlength="100" placeholder="Nombre, SKU, marca o categoría" aria-label="Texto a buscar"
+               class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm placeholder:text-slate-500 focus:border-sky-500 focus:outline-none">
+        <input name="precio_min" type="number" min="0" step="any" placeholder="Precio mín." aria-label="Precio mínimo"
+               class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm placeholder:text-slate-500 focus:border-sky-500 focus:outline-none">
+        <input name="precio_max" type="number" min="0" step="any" placeholder="Precio máx." aria-label="Precio máximo"
+               class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm placeholder:text-slate-500 focus:border-sky-500 focus:outline-none">
+        <button class="rounded-lg bg-sky-500 px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400">Buscar</button>
+      </form>
+      <p id="buscar-estado" role="status" class="mt-3 text-sm text-slate-400"></p>
+      <div class="mt-3 overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-900 text-xs uppercase tracking-wide text-slate-400">
+            <tr>
+              <th class="px-4 py-3 font-medium">Producto</th>
+              <th class="hidden px-4 py-3 font-medium sm:table-cell">Marca</th>
+              <th class="hidden px-4 py-3 font-medium sm:table-cell">Categoría</th>
+              <th class="px-4 py-3 text-right font-medium">Precio actual</th>
+            </tr>
+          </thead>
+          <tbody id="resultados" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+      <div class="mt-3 flex justify-end gap-2 text-sm">
+        <button id="anterior" type="button" disabled class="rounded-lg border border-slate-700 px-3 py-1.5 hover:bg-slate-800 disabled:opacity-40">Anterior</button>
+        <button id="siguiente" type="button" disabled class="rounded-lg border border-slate-700 px-3 py-1.5 hover:bg-slate-800 disabled:opacity-40">Siguiente</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="titulo-anomalias">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="titulo-anomalias" class="text-lg font-semibold">Anomalías de precio</h2>
+          <p class="text-sm text-slate-400">Variaciones de más del 25 % frente al último precio aceptado y precios no válidos.</p>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-slate-300">
+          <input id="solo-bruscas" type="checkbox" checked class="size-4 accent-sky-500">
+          Solo variaciones bruscas
+        </label>
+      </div>
+      <p id="anomalias-estado" role="status" class="mt-3 text-sm text-slate-400"></p>
+      <ul id="anomalias" class="mt-3 grid gap-4 md:grid-cols-2"></ul>
+      <button id="mas-anomalias" type="button" hidden class="mt-4 rounded-lg border border-slate-700 px-3 py-1.5 text-sm hover:bg-slate-800">Cargar más</button>
+    </section>
+
+    <section aria-labelledby="titulo-subida" class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+      <h2 id="titulo-subida" class="text-lg font-semibold">Ingesta de CSV</h2>
+      <p class="mt-1 text-sm text-slate-400">
+        Columnas: <code class="break-words text-slate-300">sku, nombre, marca, categoria, descripcion, precio, fecha</code>. Máximo 10 MB.
+      </p>
+      <form id="form-subida" class="mt-4 flex flex-wrap items-center gap-3">
+        <input name="file" type="file" accept=".csv,text/csv" required aria-label="Archivo CSV"
+               class="max-w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-2 file:text-slate-100 hover:file:bg-slate-700">
+        <button id="subir" class="rounded-lg bg-sky-500 px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50">Procesar CSV</button>
+      </form>
+      <p id="subida-estado" role="status" class="mt-3 text-sm text-slate-400"></p>
+      <dl id="subida-resumen" class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" hidden></dl>
+    </section>
   </main>
+
+  <footer class="mx-auto max-w-6xl px-4 pb-8 text-xs text-slate-500">
+    PricePulse · Proyecto de portafolio · FastAPI, Polars, PostgreSQL
+  </footer>
+
+  <noscript><p class="p-4 text-center">Esta página necesita JavaScript.</p></noscript>
 </body>
 </html>
